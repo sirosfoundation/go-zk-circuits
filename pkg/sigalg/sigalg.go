@@ -296,17 +296,17 @@ func (v *Vocabulary) ResolveJOSE(alg, jwkCrv string) (*Algorithm, error) {
 	}
 	for i := range v.Algorithms {
 		a := &v.Algorithms[i]
-		if a.JOSE == "" || a.JOSE != alg {
+		if a.JOSE != alg { // alg is non-empty, so entries without a JOSE name never match
 			continue
 		}
-		if jwkCrv != "" && (a.Key.JOSE == nil || a.Key.JOSE.Crv != jwkCrv) {
+		if jwkCrv != "" && !a.hasJWKCurve(jwkCrv) {
 			return nil, fmt.Errorf("%w: JOSE %q with crv %q", ErrKeyMismatch, alg, jwkCrv)
 		}
 		return a, nil
 	}
 	for i := range v.Deprecated {
 		d := &v.Deprecated[i]
-		if d.JOSE == "" || d.JOSE != alg {
+		if d.JOSE != alg {
 			continue
 		}
 		if jwkCrv == "" {
@@ -361,6 +361,11 @@ func (v *Vocabulary) ResolveCOSE(alg int64, crv *int64) (*Algorithm, error) {
 		return v.resolveDeprecated(d, curve)
 	}
 	return nil, fmt.Errorf("%w: COSE %d", ErrUnknown, alg)
+}
+
+// hasJWKCurve reports whether a's JWK key type names the curve crv.
+func (a *Algorithm) hasJWKCurve(crv string) bool {
+	return a.Key.JOSE != nil && a.Key.JOSE.Crv == crv
 }
 
 // hasCOSECurve reports whether a's COSE key type names the curve crv.

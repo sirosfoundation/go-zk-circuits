@@ -119,6 +119,14 @@ and hash on that curve, for a curve the deprecated entry lists in `curves`:
 | JOSE/COSE `EdDSA` (-8) | Ed25519 / Ed448 | `Ed25519` / `Ed448` |
 | JOSE `ES256` / `ES384` / `ES512` | must be P-256 / P-384 / P-521 | `ESP256` / `ESP384` / `ESP512` |
 
+The mapping runs from the wire to the identifier only. The vocabulary's
+`cose` member is the identifier's own RFC 9864 value (`-9` for `ESP256`),
+not the value an mdoc header carries. mdoc IssuerAuth and DeviceSignature
+keep the deprecated `-7` / `-35` / `-36` (RFC 9053, ISO/IEC 18013-5), and
+a circuit's device-signature challenge is a digest of the Sig_structure
+holding those exact header bytes. A consumer that writes `cose` into a
+header derives a challenge no prover computed, and every proof fails.
+
 The curve pairings follow RFC 9053, Section 2.1, extended to Brainpool by
 ISO/IEC 18013-5 (second edition draft, 12.3.4). Any other pair is refused,
 for example `-7` with a P-384 key or with secp256k1. `sigalg.ResolveCOSE`

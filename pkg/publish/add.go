@@ -32,7 +32,9 @@ type AddOptions struct {
 	Notes          string
 	Capabilities   *catalog.Capabilities // optional; see docs/capabilities.md
 	ProofSystem    string
-	Unpublished    bool // spec §2.4.1: default is published=true; set this to keep the entry out of the served manifest
+	IssuerAlg      string // required: fully-specified issuer signature algorithm id (docs/algorithms.md)
+	DeviceAlg      string // required: fully-specified device signature algorithm id (docs/algorithms.md)
+	Unpublished    bool   // spec §2.4.1: default is published=true; set this to keep the entry out of the served manifest
 }
 
 // AddResult reports what Add did, for the CLI to print and for tests to assert on.
@@ -64,6 +66,9 @@ func Add(root string, opts AddOptions) (*AddResult, error) {
 	if opts.Origin == "" {
 		return nil, fmt.Errorf("--origin is required (spec §5.4 gate 2)")
 	}
+	if opts.IssuerAlg == "" || opts.DeviceAlg == "" {
+		return nil, fmt.Errorf("--issuer-alg and --device-alg are required: the fully-specified signature algorithms the circuit proves, e.g. ESP256 (docs/algorithms.md)")
+	}
 
 	entry := catalog.CircuitDescriptor{
 		System:       opts.System,
@@ -74,6 +79,8 @@ func Add(root string, opts AddOptions) (*AddResult, error) {
 		Notes:        opts.Notes,
 		Capabilities: opts.Capabilities,
 		ProofSystem:  opts.ProofSystem,
+		IssuerAlg:    opts.IssuerAlg,
+		DeviceAlg:    opts.DeviceAlg,
 		Source: &catalog.Source{
 			Origin:     opts.Origin,
 			Toolchain:  opts.Toolchain,

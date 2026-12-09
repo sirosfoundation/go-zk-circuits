@@ -63,7 +63,7 @@ func usage() {
 	fmt.Fprintln(os.Stderr, `circuitctl — publish and manage the zk-circuits catalog
 
 Usage:
-  circuitctl add <file> --system <system> --origin <url> [--capabilities <file.json>] [--unpublished] [options]
+  circuitctl add <file> --system <system> --origin <url> --issuer-alg <id> --device-alg <id> [--capabilities <file.json>] [--unpublished] [options]
   circuitctl verify [--root <path>] [--generated-at <RFC3339>]
   circuitctl ls [--root <path>] [--stale]
   circuitctl deprecate <id> --reason <text> [--root <path>]
@@ -140,6 +140,8 @@ func runAdd(args []string) error {
 	generatedAt := fs.String("generated-at", "", "manifest generatedAt to write (RFC3339); defaults to now")
 	capsFile := fs.String("capabilities", "", "JSON file declaring the circuit's capabilities (docs/capabilities.md); optional")
 	proofSystem := fs.String("proof-system", "", "proof-system identity a verifier names in proof_system_values (optional)")
+	issuerAlg := fs.String("issuer-alg", "", "fully-specified issuer signature algorithm the circuit proves, e.g. ESP256 (required; docs/algorithms.md)")
+	deviceAlg := fs.String("device-alg", "", "fully-specified device-key signature algorithm the circuit proves, e.g. ESP256 (required; docs/algorithms.md)")
 	var aliases, docTypes, params repeatedFlag
 	fs.Var(&aliases, "alias", "additional resolvable id (repeatable)")
 	fs.Var(&docTypes, "doc-type", "supported docType (repeatable)")
@@ -178,6 +180,8 @@ func runAdd(args []string) error {
 		ExplicitParams: explicitParams,
 		Capabilities:   caps,
 		ProofSystem:    *proofSystem,
+		IssuerAlg:      *issuerAlg,
+		DeviceAlg:      *deviceAlg,
 	})
 	if err != nil {
 		return err

@@ -5,6 +5,8 @@
   "docTypes": [
     "org.iso.18013.5.1.mDL"
   ],
+  "issuerAlg": "ESP256",
+  "deviceAlg": "ESP256",
   "published": true,
   "status": "active",
   "params": {

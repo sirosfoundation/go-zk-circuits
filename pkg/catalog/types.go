@@ -59,6 +59,14 @@ type Manifest struct {
 // not in /v1/manifest.json, not at /v1/circuits/{id}.json, and (per
 // ArtifactHandler's check) not downloadable at /v1/artifacts/sha256/{hex}
 // either, even though its bytes are go:embed'd into the binary.
+//
+// IssuerAlg and DeviceAlg are the signature algorithms the circuit is built
+// for: the issuer's signature over the credential, and the device key's
+// signature that binds a presentation to the holder. Each is a
+// fully-specified identifier (RFC 9864) from the pkg/sigalg vocabulary, for
+// example "ESP256" (docs/algorithms.md). Both are required on every entry.
+// They supersede params["curve"], which is deprecated and kept only while
+// consumers still read it; when present it must agree with both.
 type CircuitDescriptor struct {
 	ID      string   `json:"id"`
 	Aliases []string `json:"aliases,omitempty"`
@@ -70,6 +78,8 @@ type CircuitDescriptor struct {
 	ProofSystem   string         `json:"proofSystem,omitempty"`
 	SystemVersion string         `json:"systemVersion"`
 	DocTypes      []string       `json:"docTypes,omitempty"`
+	IssuerAlg     string         `json:"issuerAlg"`
+	DeviceAlg     string         `json:"deviceAlg"`
 	Published     bool           `json:"published"`
 	Status        string         `json:"status"`
 	Params        map[string]any `json:"params"`

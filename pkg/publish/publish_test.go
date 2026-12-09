@@ -55,6 +55,8 @@ func TestAddThenVerify_HappyPath(t *testing.T) {
 	result, err := Add(root, AddOptions{
 		InputFile: file,
 		System:    "longfellow",
+		IssuerAlg: "ESP256",
+		DeviceAlg: "ESP256",
 		Origin:    "https://example.invalid/test",
 	})
 	require.NoError(t, err)
@@ -79,6 +81,8 @@ func TestAdd_RejectsFilenameParamContradiction(t *testing.T) {
 	_, err := Add(root, AddOptions{
 		InputFile: file,
 		System:    "longfellow",
+		IssuerAlg: "ESP256",
+		DeviceAlg: "ESP256",
 		Origin:    "https://example.invalid/test",
 
 		ExplicitParams: map[string]string{"num_attributes": "99"},
@@ -91,10 +95,10 @@ func TestAdd_RejectsIDCollision(t *testing.T) {
 	inputDir := t.TempDir()
 	file := writeZstdFixture(t, inputDir, "8_2_4307_2945_deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef", []byte("x"))
 
-	_, err := Add(root, AddOptions{InputFile: file, System: "longfellow", Origin: "o"})
+	_, err := Add(root, AddOptions{InputFile: file, System: "longfellow", IssuerAlg: "ESP256", DeviceAlg: "ESP256", Origin: "o"})
 	require.NoError(t, err)
 
-	_, err = Add(root, AddOptions{InputFile: file, System: "longfellow", Origin: "o"})
+	_, err = Add(root, AddOptions{InputFile: file, System: "longfellow", IssuerAlg: "ESP256", DeviceAlg: "ESP256", Origin: "o"})
 	require.Error(t, err, "adding the same id twice must fail")
 }
 
@@ -102,12 +106,12 @@ func TestAdd_RejectsAliasCollidingWithExistingID(t *testing.T) {
 	root := t.TempDir()
 	inputDir := t.TempDir()
 	fileA := writeZstdFixture(t, inputDir, "8_2_4307_2945_deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef", []byte("a"))
-	_, err := Add(root, AddOptions{InputFile: fileA, System: "longfellow", Origin: "o"})
+	_, err := Add(root, AddOptions{InputFile: fileA, System: "longfellow", IssuerAlg: "ESP256", DeviceAlg: "ESP256", Origin: "o"})
 	require.NoError(t, err)
 
 	fileB := writeZstdFixture(t, inputDir, "8_3_4307_2945_deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef", []byte("b"))
 	_, err = Add(root, AddOptions{
-		InputFile: fileB, System: "longfellow", Origin: "o",
+		InputFile: fileB, System: "longfellow", IssuerAlg: "ESP256", DeviceAlg: "ESP256", Origin: "o",
 		Aliases: []string{"longfellow-libzk-v1_8_2_4307_2945"}, // collides with fileA's id
 	})
 	require.Error(t, err)
@@ -118,13 +122,13 @@ func TestAdd_RejectsIDCollidingWithExistingAlias(t *testing.T) {
 	inputDir := t.TempDir()
 	fileA := writeZstdFixture(t, inputDir, "8_2_4307_2945_deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef", []byte("a"))
 	_, err := Add(root, AddOptions{
-		InputFile: fileA, System: "longfellow", Origin: "o",
+		InputFile: fileA, System: "longfellow", IssuerAlg: "ESP256", DeviceAlg: "ESP256", Origin: "o",
 		Aliases: []string{"shared-alias"},
 	})
 	require.NoError(t, err)
 
 	fileB := writeZstdFixture(t, inputDir, "8_3_4307_2945_deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef", []byte("b"))
-	_, err = Add(root, AddOptions{InputFile: fileB, System: "longfellow", ID: "shared-alias", Origin: "o"})
+	_, err = Add(root, AddOptions{InputFile: fileB, System: "longfellow", IssuerAlg: "ESP256", DeviceAlg: "ESP256", ID: "shared-alias", Origin: "o"})
 	require.Error(t, err)
 }
 
@@ -133,14 +137,14 @@ func TestAdd_RejectsAliasCollidingWithExistingAlias(t *testing.T) {
 	inputDir := t.TempDir()
 	fileA := writeZstdFixture(t, inputDir, "8_2_4307_2945_deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef", []byte("a"))
 	_, err := Add(root, AddOptions{
-		InputFile: fileA, System: "longfellow", Origin: "o",
+		InputFile: fileA, System: "longfellow", IssuerAlg: "ESP256", DeviceAlg: "ESP256", Origin: "o",
 		Aliases: []string{"shared-alias"},
 	})
 	require.NoError(t, err)
 
 	fileB := writeZstdFixture(t, inputDir, "8_3_4307_2945_deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef", []byte("b"))
 	_, err = Add(root, AddOptions{
-		InputFile: fileB, System: "longfellow", Origin: "o",
+		InputFile: fileB, System: "longfellow", IssuerAlg: "ESP256", DeviceAlg: "ESP256", Origin: "o",
 		Aliases: []string{"shared-alias"},
 	})
 	require.Error(t, err)
@@ -163,7 +167,7 @@ func TestAdd_RejectsOversizedInput(t *testing.T) {
 	inputDir := t.TempDir()
 	file := writeZstdFixture(t, inputDir, "8_2_4307_2945_deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef", make([]byte, 100))
 
-	_, err := Add(root, AddOptions{InputFile: file, System: "longfellow", Origin: "o", MaxBytes: 10})
+	_, err := Add(root, AddOptions{InputFile: file, System: "longfellow", IssuerAlg: "ESP256", DeviceAlg: "ESP256", Origin: "o", MaxBytes: 10})
 	require.Error(t, err)
 }
 
@@ -184,6 +188,8 @@ func TestAdd_RequiresSystemVersionForNonLongfellowSystem(t *testing.T) {
 	_, err := Add(root, AddOptions{
 		InputFile: file,
 		System:    "vega-mc",
+		IssuerAlg: "ESP256",
+		DeviceAlg: "ESP256",
 		ID:        "vega-mc-p256-v1-prover-key",
 		Origin:    "o",
 	})
@@ -198,6 +204,8 @@ func TestAdd_SystemVersionFlagPublishesNonLongfellowSystem(t *testing.T) {
 	result, err := Add(root, AddOptions{
 		InputFile:     file,
 		System:        "vega-mc",
+		IssuerAlg:     "ESP256",
+		DeviceAlg:     "ESP256",
 		SystemVersion: "1",
 		ID:            "vega-mc-p256-v1-prover-key",
 		Origin:        "o",
@@ -217,7 +225,7 @@ func TestVerify_DetectsHandEditedManifest(t *testing.T) {
 	root := t.TempDir()
 	inputDir := t.TempDir()
 	file := writeZstdFixture(t, inputDir, "8_2_4307_2945_deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef", []byte("x"))
-	_, err := Add(root, AddOptions{InputFile: file, System: "longfellow", Origin: "o"})
+	_, err := Add(root, AddOptions{InputFile: file, System: "longfellow", IssuerAlg: "ESP256", DeviceAlg: "ESP256", Origin: "o"})
 	require.NoError(t, err)
 	require.NoError(t, RegenerateManifest(root, "2026-08-13T21:40:11Z"))
 
@@ -249,7 +257,7 @@ func TestVerify_DetectsTamperedArtifactBytes(t *testing.T) {
 	root := t.TempDir()
 	inputDir := t.TempDir()
 	file := writeZstdFixture(t, inputDir, "8_2_4307_2945_deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef", []byte("original content"))
-	result, err := Add(root, AddOptions{InputFile: file, System: "longfellow", Origin: "o"})
+	result, err := Add(root, AddOptions{InputFile: file, System: "longfellow", IssuerAlg: "ESP256", DeviceAlg: "ESP256", Origin: "o"})
 	require.NoError(t, err)
 	require.NoError(t, RegenerateManifest(root, "2026-08-13T21:40:11Z"))
 
@@ -264,7 +272,7 @@ func TestDeprecateThenRevoke(t *testing.T) {
 	root := t.TempDir()
 	inputDir := t.TempDir()
 	file := writeZstdFixture(t, inputDir, "8_2_4307_2945_deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef", []byte("x"))
-	result, err := Add(root, AddOptions{InputFile: file, System: "longfellow", Origin: "o"})
+	result, err := Add(root, AddOptions{InputFile: file, System: "longfellow", IssuerAlg: "ESP256", DeviceAlg: "ESP256", Origin: "o"})
 	require.NoError(t, err)
 
 	require.NoError(t, Deprecate(root, result.Entry.ID, "superseded by a newer circuit"))
@@ -284,7 +292,7 @@ func TestLifecycle_RequiresReason(t *testing.T) {
 	root := t.TempDir()
 	inputDir := t.TempDir()
 	file := writeZstdFixture(t, inputDir, "8_2_4307_2945_deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef", []byte("x"))
-	result, err := Add(root, AddOptions{InputFile: file, System: "longfellow", Origin: "o"})
+	result, err := Add(root, AddOptions{InputFile: file, System: "longfellow", IssuerAlg: "ESP256", DeviceAlg: "ESP256", Origin: "o"})
 	require.NoError(t, err)
 
 	require.Error(t, Deprecate(root, result.Entry.ID, ""))
@@ -295,7 +303,7 @@ func TestAdd_DefaultsToPublished(t *testing.T) {
 	inputDir := t.TempDir()
 	file := writeZstdFixture(t, inputDir, "8_2_4307_2945_deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef", []byte("x"))
 
-	result, err := Add(root, AddOptions{InputFile: file, System: "longfellow", Origin: "o"})
+	result, err := Add(root, AddOptions{InputFile: file, System: "longfellow", IssuerAlg: "ESP256", DeviceAlg: "ESP256", Origin: "o"})
 	require.NoError(t, err)
 	require.True(t, result.Entry.Published)
 }
@@ -305,7 +313,7 @@ func TestAdd_UnpublishedFlagKeepsEntryOutOfManifest(t *testing.T) {
 	inputDir := t.TempDir()
 	file := writeZstdFixture(t, inputDir, "8_2_4307_2945_deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef", []byte("x"))
 
-	result, err := Add(root, AddOptions{InputFile: file, System: "longfellow", Origin: "o", Unpublished: true})
+	result, err := Add(root, AddOptions{InputFile: file, System: "longfellow", IssuerAlg: "ESP256", DeviceAlg: "ESP256", Origin: "o", Unpublished: true})
 	require.NoError(t, err)
 	require.False(t, result.Entry.Published)
 
@@ -329,13 +337,13 @@ func TestAdd_OpenSourceDefaultsFalseAndCanBeAsserted(t *testing.T) {
 	inputDir := t.TempDir()
 	file := writeZstdFixture(t, inputDir, "8_2_4307_2945_deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef", []byte("x"))
 
-	result, err := Add(root, AddOptions{InputFile: file, System: "longfellow", Origin: "o"})
+	result, err := Add(root, AddOptions{InputFile: file, System: "longfellow", IssuerAlg: "ESP256", DeviceAlg: "ESP256", Origin: "o"})
 	require.NoError(t, err)
 	require.False(t, result.Entry.Source.OpenSource, "openSource must default to false, not be inferred from anything")
 
 	root2 := t.TempDir()
 	result2, err := Add(root2, AddOptions{
-		InputFile: file, System: "longfellow", Origin: "o",
+		InputFile: file, System: "longfellow", IssuerAlg: "ESP256", DeviceAlg: "ESP256", Origin: "o",
 		OpenSource: true, License: "MPL-2.0", Toolchain: "cargo build --release, rustc 1.84.0",
 	})
 	require.NoError(t, err)
@@ -348,7 +356,7 @@ func TestPublishThenUnpublish(t *testing.T) {
 	root := t.TempDir()
 	inputDir := t.TempDir()
 	file := writeZstdFixture(t, inputDir, "8_2_4307_2945_deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef", []byte("x"))
-	result, err := Add(root, AddOptions{InputFile: file, System: "longfellow", Origin: "o", Unpublished: true})
+	result, err := Add(root, AddOptions{InputFile: file, System: "longfellow", IssuerAlg: "ESP256", DeviceAlg: "ESP256", Origin: "o", Unpublished: true})
 	require.NoError(t, err)
 	require.False(t, result.Entry.Published)
 
@@ -369,7 +377,7 @@ func TestStaleRows_FlagsUnverifiedActiveEntries(t *testing.T) {
 	root := t.TempDir()
 	inputDir := t.TempDir()
 	file := writeZstdFixture(t, inputDir, "8_2_4307_2945_deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef", []byte("x"))
-	_, err := Add(root, AddOptions{InputFile: file, System: "longfellow", Origin: "o"})
+	_, err := Add(root, AddOptions{InputFile: file, System: "longfellow", IssuerAlg: "ESP256", DeviceAlg: "ESP256", Origin: "o"})
 	require.NoError(t, err)
 
 	stale, err := StaleRows(root)
@@ -388,7 +396,7 @@ func testCaps() *catalog.Capabilities {
 func addCapsFixture(t *testing.T, root string, caps *catalog.Capabilities) string {
 	t.Helper()
 	file := writeZstdFixture(t, t.TempDir(), "8_2_4307_2945_deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef", []byte("x"))
-	res, err := Add(root, AddOptions{InputFile: file, System: "longfellow", Origin: "o", Capabilities: caps})
+	res, err := Add(root, AddOptions{InputFile: file, System: "longfellow", IssuerAlg: "ESP256", DeviceAlg: "ESP256", Origin: "o", Capabilities: caps})
 	require.NoError(t, err)
 	return res.Entry.ID
 }
@@ -411,7 +419,7 @@ func TestAdd_RejectsInvalidCapabilities(t *testing.T) {
 	bad := testCaps()
 	bad.Presentation = ""
 	file := writeZstdFixture(t, t.TempDir(), "8_2_4307_2945_deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef", []byte("x"))
-	_, err := Add(root, AddOptions{InputFile: file, System: "longfellow", Origin: "o", Capabilities: bad})
+	_, err := Add(root, AddOptions{InputFile: file, System: "longfellow", IssuerAlg: "ESP256", DeviceAlg: "ESP256", Origin: "o", Capabilities: bad})
 	require.ErrorContains(t, err, "capabilities")
 }
 
@@ -484,4 +492,17 @@ func TestVerify_NullCapabilitiesOnDiskFailsLoad(t *testing.T) {
 	require.NoError(t, os.WriteFile(p, []byte(edited), 0o600)) //#nosec G703 -- test writes under t.TempDir()
 	_, err = Verify(root)
 	require.ErrorContains(t, err, "got null")
+}
+
+func TestAdd_RequiresIssuerAndDeviceAlg(t *testing.T) {
+	root := t.TempDir()
+	inputDir := t.TempDir()
+	file := writeZstdFixture(t, inputDir, "8_2_4307_2945_deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef", []byte("x"))
+
+	_, err := Add(root, AddOptions{InputFile: file, System: "longfellow", Origin: "o", DeviceAlg: "ESP256"})
+	require.ErrorContains(t, err, "--issuer-alg and --device-alg are required")
+	_, err = Add(root, AddOptions{InputFile: file, System: "longfellow", Origin: "o", IssuerAlg: "ESP256"})
+	require.ErrorContains(t, err, "--issuer-alg and --device-alg are required")
+	_, err = Add(root, AddOptions{InputFile: file, System: "longfellow", Origin: "o", IssuerAlg: "ES256", DeviceAlg: "ESP256"})
+	require.ErrorContains(t, err, "deprecated polymorphic")
 }

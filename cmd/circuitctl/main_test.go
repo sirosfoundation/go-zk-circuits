@@ -88,7 +88,7 @@ func addFixture(t *testing.T, root string) string {
 		"8_2_4307_2945_deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef",
 		[]byte("fake circuit bytes for circuitctl main_test"))
 	require.NoError(t, runAdd([]string{
-		file, "--root", root, "--system", "longfellow",
+		file, "--root", root, "--system", "longfellow", "--issuer-alg", "ESP256", "--device-alg", "ESP256",
 		"--origin", "https://example.invalid/test",
 	}))
 	return "longfellow-libzk-v1_8_2_4307_2945"
@@ -110,12 +110,12 @@ func TestRunAdd_MissingOriginFails(t *testing.T) {
 	file := writeZstdFixture(t, inputDir,
 		"8_2_4307_2945_deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef",
 		[]byte("fake circuit bytes"))
-	err := runAdd([]string{file, "--root", root, "--system", "longfellow"})
+	err := runAdd([]string{file, "--root", root, "--system", "longfellow", "--issuer-alg", "ESP256", "--device-alg", "ESP256"})
 	require.Error(t, err)
 }
 
 func TestRunAdd_BadPositionalCount(t *testing.T) {
-	err := runAdd([]string{"--system", "longfellow"})
+	err := runAdd([]string{"--system", "longfellow", "--issuer-alg", "ESP256", "--device-alg", "ESP256"})
 	require.Error(t, err)
 }
 
@@ -126,7 +126,7 @@ func TestRunAdd_BadParamFormat(t *testing.T) {
 		"8_2_4307_2945_deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef",
 		[]byte("fake circuit bytes"))
 	err := runAdd([]string{
-		file, "--root", root, "--system", "longfellow",
+		file, "--root", root, "--system", "longfellow", "--issuer-alg", "ESP256", "--device-alg", "ESP256",
 		"--origin", "o", "--param", "not-a-key-value-pair",
 	})
 	require.Error(t, err)
@@ -195,7 +195,7 @@ func TestRunAdd_WithCapabilities(t *testing.T) {
 	file := writeZstdFixture(t, t.TempDir(),
 		"8_2_4307_2945_deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef", []byte("fake"))
 	require.NoError(t, runAdd([]string{
-		file, "--root", root, "--system", "longfellow", "--origin", "o",
+		file, "--root", root, "--system", "longfellow", "--issuer-alg", "ESP256", "--device-alg", "ESP256", "--origin", "o",
 		"--capabilities", writeCapsFile(t, capsDoc),
 	}))
 	entry, err := os.ReadFile(filepath.Join(root, "catalog", "circuits", "longfellow-libzk-v1_8_2_4307_2945.json")) //#nosec G304 -- test reads a path it built under t.TempDir()
@@ -212,13 +212,13 @@ func TestRunAdd_RejectsMalformedCapabilities(t *testing.T) {
 	file := writeZstdFixture(t, t.TempDir(),
 		"8_2_4307_2945_deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef", []byte("fake"))
 	err := runAdd([]string{
-		file, "--root", root, "--system", "longfellow", "--origin", "o",
+		file, "--root", root, "--system", "longfellow", "--issuer-alg", "ESP256", "--device-alg", "ESP256", "--origin", "o",
 		"--capabilities", writeCapsFile(t, `{"schema":2}`),
 	})
 	require.ErrorContains(t, err, "--capabilities")
 	require.NoFileExists(t, filepath.Join(root, "catalog", "circuits", "longfellow-libzk-v1_8_2_4307_2945.json"))
 
-	err = runAdd([]string{file, "--root", root, "--system", "longfellow", "--origin", "o", "--capabilities", "/nonexistent/caps.json"})
+	err = runAdd([]string{file, "--root", root, "--system", "longfellow", "--issuer-alg", "ESP256", "--device-alg", "ESP256", "--origin", "o", "--capabilities", "/nonexistent/caps.json"})
 	require.ErrorContains(t, err, "--capabilities")
 }
 

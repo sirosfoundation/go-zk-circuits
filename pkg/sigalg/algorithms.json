@@ -1,0 +1,597 @@
+{
+  "vocabulary": "siros-signature-algorithms",
+  "version": 1,
+  "description": "Signature algorithm identifiers for the zk-circuits catalog. 'algorithms' are fully specified (RFC 9864); a catalog entry names one of their ids. 'deprecated' are polymorphic identifiers recognized only to map a wire-level header plus the key's curve to a fully-specified id: the result is the 'algorithms' entry with the same family and hash whose curve is the key's curve, and only for a curve listed in 'curves'. They are never valid as an id. 'deFactoJose' records JOSE names in use where IANA registers none (Brainpool, from gematik); they are data for mapping only, not identifiers of this vocabulary.",
+  "sources": {
+    "RFC 9864": "https://www.rfc-editor.org/rfc/rfc9864",
+    "RFC 9964": "https://www.rfc-editor.org/rfc/rfc9964",
+    "RFC 9881": "https://www.rfc-editor.org/rfc/rfc9881",
+    "RFC 5639": "https://www.rfc-editor.org/rfc/rfc5639",
+    "RFC 7518": "https://www.rfc-editor.org/rfc/rfc7518",
+    "RFC 8037": "https://www.rfc-editor.org/rfc/rfc8037",
+    "RFC 8032": "https://www.rfc-editor.org/rfc/rfc8032",
+    "RFC 8230": "https://www.rfc-editor.org/rfc/rfc8230",
+    "RFC 8812": "https://www.rfc-editor.org/rfc/rfc8812",
+    "RFC 9053": "https://www.rfc-editor.org/rfc/rfc9053",
+    "FIPS 204": "https://doi.org/10.6028/NIST.FIPS.204",
+    "IANA COSE Algorithms": "https://www.iana.org/assignments/cose/cose.xhtml#algorithms",
+    "IANA COSE Elliptic Curves": "https://www.iana.org/assignments/cose/cose.xhtml#elliptic-curves",
+    "IANA JOSE Algorithms": "https://www.iana.org/assignments/jose/jose.xhtml#web-signature-encryption-algorithms",
+    "ISO/IEC 18013-5": "ISO/IEC 18013-5:2021 and its second-edition draft",
+    "gematik zero-lab": "https://github.com/gematik/zero-lab/tree/main/go/brainpool"
+  },
+  "checked": "2026-12-09",
+  "algorithms": [
+    {
+      "id": "ESP256",
+      "jose": "ES256",
+      "cose": -9,
+      "family": "ecdsa",
+      "curve": "P-256",
+      "hash": "SHA-256",
+      "key": {
+        "jose": {
+          "kty": "EC",
+          "crv": "P-256"
+        },
+        "cose": {
+          "kty": 2,
+          "crv": 1
+        }
+      },
+      "status": "fully-specified",
+      "registry": {
+        "jose": "Recommended+",
+        "cose": "Yes"
+      },
+      "references": [
+        "RFC 9864, Section 2.1 (COSE -9)",
+        "RFC 7518, Section 3.4 (JOSE ES256)"
+      ]
+    },
+    {
+      "id": "ESP384",
+      "jose": "ES384",
+      "cose": -51,
+      "family": "ecdsa",
+      "curve": "P-384",
+      "hash": "SHA-384",
+      "key": {
+        "jose": {
+          "kty": "EC",
+          "crv": "P-384"
+        },
+        "cose": {
+          "kty": 2,
+          "crv": 2
+        }
+      },
+      "status": "fully-specified",
+      "registry": {
+        "jose": "Optional",
+        "cose": "Yes"
+      },
+      "references": [
+        "RFC 9864, Section 2.1 (COSE -51)",
+        "RFC 7518, Section 3.4 (JOSE ES384)"
+      ]
+    },
+    {
+      "id": "ESP512",
+      "jose": "ES512",
+      "cose": -52,
+      "family": "ecdsa",
+      "curve": "P-521",
+      "hash": "SHA-512",
+      "key": {
+        "jose": {
+          "kty": "EC",
+          "crv": "P-521"
+        },
+        "cose": {
+          "kty": 2,
+          "crv": 3
+        }
+      },
+      "status": "fully-specified",
+      "registry": {
+        "jose": "Optional",
+        "cose": "Yes"
+      },
+      "references": [
+        "RFC 9864, Section 2.1 (COSE -52)",
+        "RFC 7518, Section 3.4 (JOSE ES512)"
+      ]
+    },
+    {
+      "id": "ES256K",
+      "jose": "ES256K",
+      "cose": -47,
+      "family": "ecdsa",
+      "curve": "secp256k1",
+      "hash": "SHA-256",
+      "key": {
+        "jose": {
+          "kty": "EC",
+          "crv": "secp256k1"
+        },
+        "cose": {
+          "kty": 2,
+          "crv": 8
+        }
+      },
+      "status": "fully-specified",
+      "registry": {
+        "jose": "Optional",
+        "cose": "No"
+      },
+      "references": [
+        "RFC 8812, Section 3.2"
+      ]
+    },
+    {
+      "id": "ESB256",
+      "jose": null,
+      "cose": -265,
+      "family": "ecdsa",
+      "curve": "brainpoolP256r1",
+      "hash": "SHA-256",
+      "key": {
+        "jose": null,
+        "cose": {
+          "kty": 2,
+          "crv": 256
+        }
+      },
+      "deFactoJose": {
+        "alg": "BP256R1",
+        "crv": "BP-256",
+        "reference": "gematik zero-lab josebp, github.com/gematik/zero-lab/go/brainpool v1.2.0, josebp/alg.go (de facto in the gematik telematik infrastructure; not IANA-registered)"
+      },
+      "status": "fully-specified",
+      "registry": {
+        "cose": "No"
+      },
+      "references": [
+        "RFC 9864, Section 2.1 (COSE -265)",
+        "RFC 5639, Section 3.4 (curve)",
+        "ISO/IEC 18013-5:2021, 9.1.5.2 (COSE crv 256)"
+      ]
+    },
+    {
+      "id": "ESB320",
+      "jose": null,
+      "cose": -266,
+      "family": "ecdsa",
+      "curve": "brainpoolP320r1",
+      "hash": "SHA-384",
+      "key": {
+        "jose": null,
+        "cose": {
+          "kty": 2,
+          "crv": 257
+        }
+      },
+      "status": "fully-specified",
+      "registry": {
+        "cose": "No"
+      },
+      "references": [
+        "RFC 9864, Section 2.1 (COSE -266)",
+        "RFC 5639, Section 3.5 (curve)",
+        "ISO/IEC 18013-5:2021, 9.1.5.2 (COSE crv 257)"
+      ]
+    },
+    {
+      "id": "ESB384",
+      "jose": null,
+      "cose": -267,
+      "family": "ecdsa",
+      "curve": "brainpoolP384r1",
+      "hash": "SHA-384",
+      "key": {
+        "jose": null,
+        "cose": {
+          "kty": 2,
+          "crv": 258
+        }
+      },
+      "deFactoJose": {
+        "alg": "BP384R1",
+        "crv": "BP-384",
+        "reference": "gematik zero-lab josebp, github.com/gematik/zero-lab/go/brainpool v1.2.0, josebp/alg.go (de facto in the gematik telematik infrastructure; not IANA-registered)"
+      },
+      "status": "fully-specified",
+      "registry": {
+        "cose": "No"
+      },
+      "references": [
+        "RFC 9864, Section 2.1 (COSE -267)",
+        "RFC 5639, Section 3.6 (curve)",
+        "ISO/IEC 18013-5:2021, 9.1.5.2 (COSE crv 258)"
+      ]
+    },
+    {
+      "id": "ESB512",
+      "jose": null,
+      "cose": -268,
+      "family": "ecdsa",
+      "curve": "brainpoolP512r1",
+      "hash": "SHA-512",
+      "key": {
+        "jose": null,
+        "cose": {
+          "kty": 2,
+          "crv": 259
+        }
+      },
+      "deFactoJose": {
+        "alg": "BP512R1",
+        "crv": "BP-512",
+        "reference": "gematik zero-lab josebp, github.com/gematik/zero-lab/go/brainpool v1.2.0, josebp/alg.go (de facto in the gematik telematik infrastructure; not IANA-registered)"
+      },
+      "status": "fully-specified",
+      "registry": {
+        "cose": "No"
+      },
+      "references": [
+        "RFC 9864, Section 2.1 (COSE -268)",
+        "RFC 5639, Section 3.7 (curve)",
+        "ISO/IEC 18013-5:2021, 9.1.5.2 (COSE crv 259)"
+      ]
+    },
+    {
+      "id": "Ed25519",
+      "jose": "Ed25519",
+      "cose": -19,
+      "family": "eddsa",
+      "curve": "Ed25519",
+      "key": {
+        "jose": {
+          "kty": "OKP",
+          "crv": "Ed25519"
+        },
+        "cose": {
+          "kty": 1,
+          "crv": 6
+        }
+      },
+      "status": "fully-specified",
+      "registry": {
+        "jose": "Optional",
+        "cose": "Yes"
+      },
+      "references": [
+        "RFC 9864, Section 2.2",
+        "RFC 8032, Section 5.1"
+      ]
+    },
+    {
+      "id": "Ed448",
+      "jose": "Ed448",
+      "cose": -53,
+      "family": "eddsa",
+      "curve": "Ed448",
+      "key": {
+        "jose": {
+          "kty": "OKP",
+          "crv": "Ed448"
+        },
+        "cose": {
+          "kty": 1,
+          "crv": 7
+        }
+      },
+      "status": "fully-specified",
+      "registry": {
+        "jose": "Optional",
+        "cose": "Yes"
+      },
+      "references": [
+        "RFC 9864, Section 2.2",
+        "RFC 8032, Section 5.2"
+      ]
+    },
+    {
+      "id": "RS256",
+      "jose": "RS256",
+      "cose": -257,
+      "family": "rsassa-pkcs1-v1_5",
+      "hash": "SHA-256",
+      "key": {
+        "jose": {
+          "kty": "RSA"
+        },
+        "cose": {
+          "kty": 3
+        }
+      },
+      "status": "fully-specified",
+      "registry": {
+        "jose": "Recommended",
+        "cose": "No"
+      },
+      "references": [
+        "RFC 7518, Section 3.3 (JOSE)",
+        "RFC 8812, Section 2 (COSE)"
+      ],
+      "notes": "RFC 9864 Section 1 cites RS256 as fully specified; Section 6.1 records that this is disputed because the key size is not fixed, and registers no key-size-specific RSA identifiers. The key size comes from the key."
+    },
+    {
+      "id": "RS384",
+      "jose": "RS384",
+      "cose": -258,
+      "family": "rsassa-pkcs1-v1_5",
+      "hash": "SHA-384",
+      "key": {
+        "jose": {
+          "kty": "RSA"
+        },
+        "cose": {
+          "kty": 3
+        }
+      },
+      "status": "fully-specified",
+      "registry": {
+        "jose": "Optional",
+        "cose": "No"
+      },
+      "references": [
+        "RFC 7518, Section 3.3 (JOSE)",
+        "RFC 8812, Section 2 (COSE)"
+      ],
+      "notes": "RFC 9864 Section 1 cites RS256 as fully specified; Section 6.1 records that this is disputed because the key size is not fixed, and registers no key-size-specific RSA identifiers. The key size comes from the key."
+    },
+    {
+      "id": "RS512",
+      "jose": "RS512",
+      "cose": -259,
+      "family": "rsassa-pkcs1-v1_5",
+      "hash": "SHA-512",
+      "key": {
+        "jose": {
+          "kty": "RSA"
+        },
+        "cose": {
+          "kty": 3
+        }
+      },
+      "status": "fully-specified",
+      "registry": {
+        "jose": "Optional",
+        "cose": "No"
+      },
+      "references": [
+        "RFC 7518, Section 3.3 (JOSE)",
+        "RFC 8812, Section 2 (COSE)"
+      ],
+      "notes": "RFC 9864 Section 1 cites RS256 as fully specified; Section 6.1 records that this is disputed because the key size is not fixed, and registers no key-size-specific RSA identifiers. The key size comes from the key."
+    },
+    {
+      "id": "PS256",
+      "jose": "PS256",
+      "cose": -37,
+      "family": "rsassa-pss",
+      "hash": "SHA-256",
+      "key": {
+        "jose": {
+          "kty": "RSA"
+        },
+        "cose": {
+          "kty": 3
+        }
+      },
+      "status": "fully-specified",
+      "registry": {
+        "jose": "Optional",
+        "cose": "Yes"
+      },
+      "references": [
+        "RFC 7518, Section 3.5 (JOSE)",
+        "RFC 8230, Section 2 (COSE)"
+      ],
+      "notes": "RFC 9864 Section 1 cites RS256 as fully specified; Section 6.1 records that this is disputed because the key size is not fixed, and registers no key-size-specific RSA identifiers. The key size comes from the key."
+    },
+    {
+      "id": "PS384",
+      "jose": "PS384",
+      "cose": -38,
+      "family": "rsassa-pss",
+      "hash": "SHA-384",
+      "key": {
+        "jose": {
+          "kty": "RSA"
+        },
+        "cose": {
+          "kty": 3
+        }
+      },
+      "status": "fully-specified",
+      "registry": {
+        "jose": "Optional",
+        "cose": "Yes"
+      },
+      "references": [
+        "RFC 7518, Section 3.5 (JOSE)",
+        "RFC 8230, Section 2 (COSE)"
+      ],
+      "notes": "RFC 9864 Section 1 cites RS256 as fully specified; Section 6.1 records that this is disputed because the key size is not fixed, and registers no key-size-specific RSA identifiers. The key size comes from the key."
+    },
+    {
+      "id": "PS512",
+      "jose": "PS512",
+      "cose": -39,
+      "family": "rsassa-pss",
+      "hash": "SHA-512",
+      "key": {
+        "jose": {
+          "kty": "RSA"
+        },
+        "cose": {
+          "kty": 3
+        }
+      },
+      "status": "fully-specified",
+      "registry": {
+        "jose": "Optional",
+        "cose": "Yes"
+      },
+      "references": [
+        "RFC 7518, Section 3.5 (JOSE)",
+        "RFC 8230, Section 2 (COSE)"
+      ],
+      "notes": "RFC 9864 Section 1 cites RS256 as fully specified; Section 6.1 records that this is disputed because the key size is not fixed, and registers no key-size-specific RSA identifiers. The key size comes from the key."
+    },
+    {
+      "id": "ML-DSA-44",
+      "jose": "ML-DSA-44",
+      "cose": -48,
+      "family": "ml-dsa",
+      "parameterSet": "ML-DSA-44",
+      "key": {
+        "jose": {
+          "kty": "AKP"
+        },
+        "cose": {
+          "kty": 7
+        },
+        "x509": {
+          "oid": "2.16.840.1.101.3.4.3.17"
+        }
+      },
+      "status": "fully-specified",
+      "registry": {
+        "jose": "Optional",
+        "cose": "Yes"
+      },
+      "references": [
+        "RFC 9964, Section 5",
+        "FIPS 204",
+        "RFC 9881, Section 2 (X.509 OID)"
+      ]
+    },
+    {
+      "id": "ML-DSA-65",
+      "jose": "ML-DSA-65",
+      "cose": -49,
+      "family": "ml-dsa",
+      "parameterSet": "ML-DSA-65",
+      "key": {
+        "jose": {
+          "kty": "AKP"
+        },
+        "cose": {
+          "kty": 7
+        },
+        "x509": {
+          "oid": "2.16.840.1.101.3.4.3.18"
+        }
+      },
+      "status": "fully-specified",
+      "registry": {
+        "jose": "Optional",
+        "cose": "Yes"
+      },
+      "references": [
+        "RFC 9964, Section 5",
+        "FIPS 204",
+        "RFC 9881, Section 2 (X.509 OID)"
+      ]
+    },
+    {
+      "id": "ML-DSA-87",
+      "jose": "ML-DSA-87",
+      "cose": -50,
+      "family": "ml-dsa",
+      "parameterSet": "ML-DSA-87",
+      "key": {
+        "jose": {
+          "kty": "AKP"
+        },
+        "cose": {
+          "kty": 7
+        },
+        "x509": {
+          "oid": "2.16.840.1.101.3.4.3.19"
+        }
+      },
+      "status": "fully-specified",
+      "registry": {
+        "jose": "Optional",
+        "cose": "Yes"
+      },
+      "references": [
+        "RFC 9964, Section 5",
+        "FIPS 204",
+        "RFC 9881, Section 2 (X.509 OID)"
+      ]
+    }
+  ],
+  "deprecated": [
+    {
+      "name": "ES256",
+      "cose": -7,
+      "family": "ecdsa",
+      "hash": "SHA-256",
+      "status": "deprecated-polymorphic",
+      "curves": [
+        "P-256",
+        "brainpoolP256r1"
+      ],
+      "references": [
+        "RFC 9053, Section 2.1",
+        "RFC 9864, Section 4.2.2",
+        "ISO/IEC 18013-5 (second-edition draft), 12.3.4"
+      ]
+    },
+    {
+      "name": "ES384",
+      "cose": -35,
+      "family": "ecdsa",
+      "hash": "SHA-384",
+      "status": "deprecated-polymorphic",
+      "curves": [
+        "P-384",
+        "brainpoolP320r1",
+        "brainpoolP384r1"
+      ],
+      "references": [
+        "RFC 9053, Section 2.1",
+        "RFC 9864, Section 4.2.2",
+        "ISO/IEC 18013-5 (second-edition draft), 12.3.4"
+      ]
+    },
+    {
+      "name": "ES512",
+      "cose": -36,
+      "family": "ecdsa",
+      "hash": "SHA-512",
+      "status": "deprecated-polymorphic",
+      "curves": [
+        "P-521",
+        "brainpoolP512r1"
+      ],
+      "references": [
+        "RFC 9053, Section 2.1",
+        "RFC 9864, Section 4.2.2",
+        "ISO/IEC 18013-5 (second-edition draft), 12.3.4"
+      ]
+    },
+    {
+      "name": "EdDSA",
+      "jose": "EdDSA",
+      "cose": -8,
+      "family": "eddsa",
+      "status": "deprecated-polymorphic",
+      "curves": [
+        "Ed25519",
+        "Ed448"
+      ],
+      "references": [
+        "RFC 8037, Section 3.1 (JOSE)",
+        "RFC 9053, Section 2.2 (COSE)",
+        "RFC 9864, Sections 4.1.2 and 4.2.2"
+      ]
+    }
+  ]
+}

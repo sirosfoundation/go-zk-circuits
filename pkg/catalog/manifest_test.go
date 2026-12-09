@@ -10,8 +10,9 @@ import (
 
 func sampleEntry(id string) CircuitDescriptor {
 	return CircuitDescriptor{
-		ID:            id,
-		System:        "longfellow",
+		ID:        id,
+		System:    "longfellow",
+		IssuerAlg: "ESP256", DeviceAlg: "ESP256",
 		SystemVersion: "8",
 		Status:        StatusActive,
 		Params: map[string]any{

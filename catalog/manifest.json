@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-10-21T00:35:06Z",
+  "generatedAt": "2026-12-09T11:38:00Z",
   "catalog": "siros-zk-circuits",
   "circuits": [
     {
@@ -14,6 +14,8 @@
         "org.iso.18013.5.1.mDL",
         "eu.europa.ec.eudi.pid.1"
       ],
+      "issuerAlg": "ESP256",
+      "deviceAlg": "ESP256",
       "published": true,
       "status": "active",
       "params": {
@@ -54,6 +56,8 @@
         "org.iso.18013.5.1.mDL",
         "eu.europa.ec.eudi.pid.1"
       ],
+      "issuerAlg": "ESP256",
+      "deviceAlg": "ESP256",
       "published": true,
       "status": "active",
       "params": {
@@ -94,6 +98,8 @@
         "org.iso.18013.5.1.mDL",
         "eu.europa.ec.eudi.pid.1"
       ],
+      "issuerAlg": "ESP256",
+      "deviceAlg": "ESP256",
       "published": true,
       "status": "active",
       "params": {
@@ -134,6 +140,8 @@
         "org.iso.18013.5.1.mDL",
         "eu.europa.ec.eudi.pid.1"
       ],
+      "issuerAlg": "ESP256",
+      "deviceAlg": "ESP256",
       "published": true,
       "status": "active",
       "params": {
@@ -174,6 +182,8 @@
         "org.iso.18013.5.1.mDL",
         "eu.europa.ec.eudi.pid.1"
       ],
+      "issuerAlg": "ESP256",
+      "deviceAlg": "ESP256",
       "published": true,
       "status": "active",
       "params": {
@@ -214,6 +224,8 @@
         "org.iso.18013.5.1.mDL",
         "eu.europa.ec.eudi.pid.1"
       ],
+      "issuerAlg": "ESP256",
+      "deviceAlg": "ESP256",
       "published": true,
       "status": "active",
       "params": {
@@ -254,6 +266,8 @@
         "org.iso.18013.5.1.mDL",
         "eu.europa.ec.eudi.pid.1"
       ],
+      "issuerAlg": "ESP256",
+      "deviceAlg": "ESP256",
       "published": true,
       "status": "active",
       "params": {
@@ -294,6 +308,8 @@
         "org.iso.18013.5.1.mDL",
         "eu.europa.ec.eudi.pid.1"
       ],
+      "issuerAlg": "ESP256",
+      "deviceAlg": "ESP256",
       "published": true,
       "status": "active",
       "params": {
@@ -335,6 +351,8 @@
         "org.iso.18013.5.1.mDL",
         "eu.europa.ec.eudi.pid.1"
       ],
+      "issuerAlg": "ESP256",
+      "deviceAlg": "ESP256",
       "published": true,
       "status": "active",
       "params": {
@@ -376,6 +394,8 @@
         "org.iso.18013.5.1.mDL",
         "eu.europa.ec.eudi.pid.1"
       ],
+      "issuerAlg": "ESP256",
+      "deviceAlg": "ESP256",
       "published": true,
       "status": "active",
       "params": {
@@ -416,6 +436,8 @@
       "docTypes": [
         "eu.europa.ec.eudi.nym_auth.1"
       ],
+      "issuerAlg": "ESP256",
+      "deviceAlg": "ESP256",
       "published": true,
       "status": "active",
       "params": {
@@ -495,6 +517,8 @@
       "docTypes": [
         "urn:europa:attestation:nym_auth:1"
       ],
+      "issuerAlg": "ESP256",
+      "deviceAlg": "ESP256",
       "published": true,
       "status": "active",
       "params": {
@@ -577,6 +601,8 @@
       "docTypes": [
         "eu.europa.ec.eudi.nym_auth.1"
       ],
+      "issuerAlg": "ESP256",
+      "deviceAlg": "ESP256",
       "published": true,
       "status": "active",
       "params": {
@@ -653,6 +679,8 @@
       "docTypes": [
         "urn:europa:attestation:nym_auth:1"
       ],
+      "issuerAlg": "ESP256",
+      "deviceAlg": "ESP256",
       "published": true,
       "status": "active",
       "params": {
@@ -728,6 +756,8 @@
       "docTypes": [
         "org.iso.18013.5.1.mDL"
       ],
+      "issuerAlg": "ESP256",
+      "deviceAlg": "ESP256",
       "published": true,
       "status": "deprecated",
       "params": {
@@ -765,6 +795,8 @@
       "docTypes": [
         "org.iso.18013.5.1.mDL"
       ],
+      "issuerAlg": "ESP256",
+      "deviceAlg": "ESP256",
       "published": true,
       "status": "active",
       "params": {
@@ -801,6 +833,8 @@
       "docTypes": [
         "org.iso.18013.5.1.mDL"
       ],
+      "issuerAlg": "ESP256",
+      "deviceAlg": "ESP256",
       "published": true,
       "status": "deprecated",
       "params": {
@@ -838,6 +872,8 @@
       "docTypes": [
         "org.iso.18013.5.1.mDL"
       ],
+      "issuerAlg": "ESP256",
+      "deviceAlg": "ESP256",
       "published": true,
       "status": "active",
       "params": {

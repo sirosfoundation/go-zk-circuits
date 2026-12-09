@@ -104,7 +104,7 @@ func TestValidateEntry_URNAliasAndProofSystem(t *testing.T) {
 
 func validEntryForAliasTest() CircuitDescriptor {
 	return CircuitDescriptor{
-		ID: "x-v1", System: "s", SystemVersion: "1", Status: StatusActive,
+		ID: "x-v1", System: "s", IssuerAlg: "ESP256", DeviceAlg: "ESP256", SystemVersion: "1", Status: StatusActive,
 		Published: true, Params: map[string]any{}, Artifact: sampleArtifact(),
 		PublishedAt: "2026-10-21T00:00:00Z",
 	}

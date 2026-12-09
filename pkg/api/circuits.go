@@ -90,6 +90,12 @@ func matchesFilter(e *catalog.CircuitDescriptor, c *gin.Context) bool {
 			return false
 		}
 	}
+	if v := c.Query("issuerAlg"); v != "" && e.IssuerAlg != v {
+		return false
+	}
+	if v := c.Query("deviceAlg"); v != "" && e.DeviceAlg != v {
+		return false
+	}
 	if v := c.Query("docType"); v != "" {
 		found := false
 		for _, dt := range e.DocTypes {
@@ -121,6 +127,8 @@ func matchesFilter(e *catalog.CircuitDescriptor, c *gin.Context) bool {
 // @Param system query string false "exact match on system"
 // @Param version query string false "exact match on systemVersion"
 // @Param numAttributes query string false "exact match on params.num_attributes"
+// @Param issuerAlg query string false "exact match on issuerAlg"
+// @Param deviceAlg query string false "exact match on deviceAlg"
 // @Param docType query string false "membership in docTypes"
 // @Param status query string false "exact match on status; default active; status=all returns everything"
 // @Success 200 {object} catalog.Manifest

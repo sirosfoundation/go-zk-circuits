@@ -1,6 +1,6 @@
 module github.com/sirosfoundation/go-zk-circuits
 
-go 1.26.9
+go 1.26.12
 
 require (
 	github.com/gin-gonic/gin v1.12.0

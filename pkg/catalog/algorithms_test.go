@@ -24,11 +24,31 @@ func TestValidateEntry_AcceptsFullySpecifiedAlgorithms(t *testing.T) {
 		{"ESP384", "ESP256"}, // mixed issuer/device pair
 		{"ESB320", "ESP256"},
 		{"Ed25519", "Ed448"},
+		{"ML-DSA-44", "ESP256"},
 		{"ML-DSA-65", "ESP256"},
+		{"ML-DSA-87", "ESP256"},
 		{"PS256", "ES256K"},
 	} {
 		e := algEntry(pair[0], pair[1])
 		require.NoError(t, ValidateEntry(&e), "%v", pair)
+	}
+}
+
+// Every registered algorithm is accepted in both the issuer and the device
+// position, so no entry of algorithms.json is left unreachable from the
+// catalog.
+func TestValidateEntry_AcceptsEveryRegisteredAlgorithm(t *testing.T) {
+	algs := sigalg.Default().Algorithms
+	require.NotEmpty(t, algs)
+	seen := map[string]bool{}
+	for _, a := range algs {
+		seen[a.ID] = true
+		for _, e := range []CircuitDescriptor{algEntry(a.ID, "ESP256"), algEntry("ESP256", a.ID)} {
+			require.NoError(t, ValidateEntry(&e), a.ID)
+		}
+	}
+	for _, id := range []string{"ML-DSA-44", "ML-DSA-65", "ML-DSA-87"} {
+		require.True(t, seen[id], "%s missing from the registry", id)
 	}
 }
 

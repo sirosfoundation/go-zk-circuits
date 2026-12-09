@@ -15,6 +15,7 @@ import (
 
 	"github.com/sirosfoundation/go-zk-circuits/pkg/catalog"
 	"github.com/sirosfoundation/go-zk-circuits/pkg/publish"
+	"github.com/sirosfoundation/go-zk-circuits/pkg/sigalg"
 )
 
 // newTestServer builds a real gin.Engine backed by a populated temp
@@ -35,7 +36,7 @@ func newTestServer(t *testing.T) (*gin.Engine, *ServerContext, string) {
 	require.NoError(t, os.WriteFile(inputFile, compressed, 0o600))
 
 	_, err = publish.Add(root, publish.AddOptions{
-		InputFile: inputFile, System: "longfellow", Origin: "o",
+		InputFile: inputFile, System: "longfellow", IssuerAlg: "ESP256", DeviceAlg: "ESP256", Origin: "o",
 		Aliases: []string{"longfellow-8-2"},
 	})
 	require.NoError(t, err)
@@ -300,13 +301,13 @@ func TestUnpublishedEntry_FullyInvisible(t *testing.T) {
 	// end to end, including its raw bytes at the content-addressed path.
 	publishedFile := filepath.Join(t.TempDir(), "8_2_4307_2945_deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef")
 	require.NoError(t, os.WriteFile(publishedFile, enc.EncodeAll([]byte("published circuit bytes"), nil), 0o600))
-	_, err = publish.Add(root, publish.AddOptions{InputFile: publishedFile, System: "longfellow", Origin: "o"})
+	_, err = publish.Add(root, publish.AddOptions{InputFile: publishedFile, System: "longfellow", IssuerAlg: "ESP256", DeviceAlg: "ESP256", Origin: "o"})
 	require.NoError(t, err)
 
 	unpublishedFile := filepath.Join(t.TempDir(), "8_3_4463_2945_deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef")
 	require.NoError(t, os.WriteFile(unpublishedFile, enc.EncodeAll([]byte("unpublished circuit bytes"), nil), 0o600))
 	unpubResult, err := publish.Add(root, publish.AddOptions{
-		InputFile: unpublishedFile, System: "longfellow", Origin: "o", Unpublished: true,
+		InputFile: unpublishedFile, System: "longfellow", IssuerAlg: "ESP256", DeviceAlg: "ESP256", Origin: "o", Unpublished: true,
 	})
 	require.NoError(t, err)
 	unpubHex := unpubResult.Entry.Artifact.Hash[len("sha256:"):]
@@ -444,4 +445,43 @@ func jsonHasKey(body []byte, key string) bool {
 	}
 	_, ok := m[key]
 	return ok
+}
+
+func TestAlgorithms_ServesEmbeddedVocabulary(t *testing.T) {
+	r, _, _ := newTestServer(t)
+	w := httptest.NewRecorder()
+	r.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/v1/algorithms.json", nil))
+	require.Equal(t, http.StatusOK, w.Code)
+	require.Equal(t, sigalg.VocabularyJSON(), w.Body.Bytes())
+	etag := w.Header().Get("ETag")
+	require.NotEmpty(t, etag)
+
+	w2 := httptest.NewRecorder()
+	req := httptest.NewRequest(http.MethodGet, "/v1/algorithms.json", nil)
+	req.Header.Set("If-None-Match", etag)
+	r.ServeHTTP(w2, req)
+	require.Equal(t, http.StatusNotModified, w2.Code)
+
+	w3 := httptest.NewRecorder()
+	r.ServeHTTP(w3, httptest.NewRequest(http.MethodHead, "/v1/algorithms.json", nil))
+	require.Equal(t, http.StatusOK, w3.Code)
+	require.Empty(t, w3.Body.Bytes())
+}
+
+func TestCircuitsFilter_ByAlgorithms(t *testing.T) {
+	r, _, _ := newTestServer(t)
+	for q, want := range map[string]int{
+		"issuerAlg=ESP256":                  1,
+		"deviceAlg=ESP256":                  1,
+		"issuerAlg=ESP256&deviceAlg=ESP256": 1,
+		"issuerAlg=ESP384":                  0,
+		"issuerAlg=ESP256&deviceAlg=ESP384": 0,
+	} {
+		w := httptest.NewRecorder()
+		r.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/v1/circuits?"+q, nil))
+		require.Equal(t, http.StatusOK, w.Code, q)
+		var m catalog.Manifest
+		require.NoError(t, json.Unmarshal(w.Body.Bytes(), &m), q)
+		require.Len(t, m.Circuits, want, q)
+	}
 }

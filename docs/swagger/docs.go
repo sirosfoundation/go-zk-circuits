@@ -86,6 +86,28 @@ const docTemplate = `{
                 }
             }
         },
+        "/v1/algorithms.json": {
+            "get": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Manifest"
+                ],
+                "summary": "Signature algorithm vocabulary for issuerAlg/deviceAlg",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/sigalg.Vocabulary"
+                        }
+                    },
+                    "304": {
+                        "description": "Not Modified"
+                    }
+                }
+            }
+        },
         "/v1/artifacts/{alg}/{hex}": {
             "get": {
                 "produces": [
@@ -168,6 +190,18 @@ const docTemplate = `{
                         "type": "string",
                         "description": "exact match on params.num_attributes",
                         "name": "numAttributes",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "exact match on issuerAlg",
+                        "name": "issuerAlg",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "exact match on deviceAlg",
+                        "name": "deviceAlg",
                         "in": "query"
                     },
                     {
@@ -389,6 +423,9 @@ const docTemplate = `{
                 "deprecatedAt": {
                     "type": "string"
                 },
+                "deviceAlg": {
+                    "type": "string"
+                },
                 "docTypes": {
                     "type": "array",
                     "items": {
@@ -398,12 +435,19 @@ const docTemplate = `{
                 "id": {
                     "type": "string"
                 },
+                "issuerAlg": {
+                    "type": "string"
+                },
                 "notes": {
                     "type": "string"
                 },
                 "params": {
                     "type": "object",
                     "additionalProperties": {}
+                },
+                "proofSystem": {
+                    "description": "ProofSystem is the proof-system identity a verifier names in\nproof_system_values (for example longfellow-libzk-v1). Distinct from\nSystem, the client adapter key. Optional; absent means the entry does\nnot declare one.",
+                    "type": "string"
                 },
                 "published": {
                     "type": "boolean"
@@ -549,6 +593,184 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "verifierIdentity": {
+                    "type": "string"
+                }
+            }
+        },
+        "sigalg.Algorithm": {
+            "type": "object",
+            "properties": {
+                "cose": {
+                    "type": "integer"
+                },
+                "curve": {
+                    "type": "string"
+                },
+                "deFactoJose": {
+                    "$ref": "#/definitions/sigalg.DeFactoJOSE"
+                },
+                "family": {
+                    "type": "string"
+                },
+                "hash": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "jose": {
+                    "type": "string"
+                },
+                "key": {
+                    "$ref": "#/definitions/sigalg.KeyType"
+                },
+                "notes": {
+                    "type": "string"
+                },
+                "parameterSet": {
+                    "type": "string"
+                },
+                "references": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "registry": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    }
+                },
+                "status": {
+                    "type": "string"
+                }
+            }
+        },
+        "sigalg.COSEKeyType": {
+            "type": "object",
+            "properties": {
+                "crv": {
+                    "type": "integer"
+                },
+                "kty": {
+                    "type": "integer"
+                }
+            }
+        },
+        "sigalg.DeFactoJOSE": {
+            "type": "object",
+            "properties": {
+                "alg": {
+                    "type": "string"
+                },
+                "crv": {
+                    "type": "string"
+                },
+                "reference": {
+                    "type": "string"
+                }
+            }
+        },
+        "sigalg.Deprecated": {
+            "type": "object",
+            "properties": {
+                "cose": {
+                    "type": "integer"
+                },
+                "curves": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "family": {
+                    "type": "string"
+                },
+                "hash": {
+                    "type": "string"
+                },
+                "jose": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "references": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "status": {
+                    "type": "string"
+                }
+            }
+        },
+        "sigalg.JWKType": {
+            "type": "object",
+            "properties": {
+                "crv": {
+                    "type": "string"
+                },
+                "kty": {
+                    "type": "string"
+                }
+            }
+        },
+        "sigalg.KeyType": {
+            "type": "object",
+            "properties": {
+                "cose": {
+                    "$ref": "#/definitions/sigalg.COSEKeyType"
+                },
+                "jose": {
+                    "$ref": "#/definitions/sigalg.JWKType"
+                },
+                "x509": {
+                    "$ref": "#/definitions/sigalg.X509"
+                }
+            }
+        },
+        "sigalg.Vocabulary": {
+            "type": "object",
+            "properties": {
+                "algorithms": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/sigalg.Algorithm"
+                    }
+                },
+                "checked": {
+                    "type": "string"
+                },
+                "deprecated": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/sigalg.Deprecated"
+                    }
+                },
+                "description": {
+                    "type": "string"
+                },
+                "sources": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    }
+                },
+                "version": {
+                    "type": "integer"
+                },
+                "vocabulary": {
+                    "type": "string"
+                }
+            }
+        },
+        "sigalg.X509": {
+            "type": "object",
+            "properties": {
+                "oid": {
                     "type": "string"
                 }
             }

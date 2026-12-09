@@ -6,6 +6,8 @@ import (
 	"regexp"
 	"strconv"
 	"time"
+
+	"github.com/sirosfoundation/go-zk-circuits/pkg/sigalg"
 )
 
 // idPattern enforces spec §2.3: [A-Za-z0-9._-], 1-128 chars — safe as a path
@@ -94,6 +96,9 @@ func ValidateEntry(e *CircuitDescriptor) error {
 	}
 	if _, err := time.Parse(time.RFC3339, e.PublishedAt); err != nil {
 		return fmt.Errorf("publishedAt %q is not RFC3339: %w", e.PublishedAt, err)
+	}
+	if err := validateAlgorithms(e); err != nil {
+		return err
 	}
 	if err := validateParams(e.Params); err != nil {
 		return fmt.Errorf("params: %w", err)
@@ -219,4 +224,46 @@ func validateSource(s *Source) error {
 		}
 	}
 	return nil
+}
+
+// validateAlgorithms requires issuerAlg and deviceAlg on every entry, each a
+// fully-specified identifier from the pkg/sigalg vocabulary. Unknown and
+// deprecated polymorphic identifiers (EdDSA, COSE ES256/ES384/ES512) are
+// refused. The deprecated params["curve"], when present, must name the
+// curve of both algorithms, so a consumer that still reads it cannot be
+// told a different curve than the one the entry declares.
+func validateAlgorithms(e *CircuitDescriptor) error {
+	vocab := sigalg.Default()
+	issuer, err := lookupAlg(vocab, "issuerAlg", e.IssuerAlg)
+	if err != nil {
+		return err
+	}
+	device, err := lookupAlg(vocab, "deviceAlg", e.DeviceAlg)
+	if err != nil {
+		return err
+	}
+	raw, ok := e.Params["curve"]
+	if !ok {
+		return nil
+	}
+	curve, isString := raw.(string)
+	if !isString {
+		return fmt.Errorf("params: curve (deprecated) must be a string, got %T", raw)
+	}
+	if curve != issuer.Curve || curve != device.Curve {
+		return fmt.Errorf("params: curve (deprecated) is %q but issuerAlg %s is on %q and deviceAlg %s is on %q; omit curve for an entry whose keys are not both on one curve",
+			curve, issuer.ID, issuer.Curve, device.ID, device.Curve)
+	}
+	return nil
+}
+
+func lookupAlg(vocab *sigalg.Vocabulary, field, id string) (*sigalg.Algorithm, error) {
+	if id == "" {
+		return nil, fmt.Errorf("%s is required (a fully-specified signature algorithm id, see docs/algorithms.md)", field)
+	}
+	a, err := vocab.Lookup(id)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", field, err)
+	}
+	return a, nil
 }

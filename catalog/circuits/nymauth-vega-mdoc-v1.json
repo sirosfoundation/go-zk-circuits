@@ -9,6 +9,8 @@
   "docTypes": [
     "eu.europa.ec.eudi.nym_auth.1"
   ],
+  "issuerAlg": "ESP256",
+  "deviceAlg": "ESP256",
   "published": true,
   "status": "active",
   "params": {

@@ -63,6 +63,9 @@ func RegisterAPIRoutes(r *gin.Engine, serverCtx *ServerContext) {
 		v1.GET("/manifest.json", ManifestHandler(serverCtx))
 		v1.HEAD("/manifest.json", ManifestHandler(serverCtx))
 
+		v1.GET("/algorithms.json", AlgorithmsHandler())
+		v1.HEAD("/algorithms.json", AlgorithmsHandler())
+
 		v1.GET("/circuits/:idfile", CircuitHandler(serverCtx))
 		v1.HEAD("/circuits/:idfile", CircuitHandler(serverCtx))
 

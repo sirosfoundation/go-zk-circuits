@@ -84,17 +84,28 @@ definitions:
         $ref: '#/definitions/catalog.Capabilities'
       deprecatedAt:
         type: string
+      deviceAlg:
+        type: string
       docTypes:
         items:
           type: string
         type: array
       id:
         type: string
+      issuerAlg:
+        type: string
       notes:
         type: string
       params:
         additionalProperties: {}
         type: object
+      proofSystem:
+        description: |-
+          ProofSystem is the proof-system identity a verifier names in
+          proof_system_values (for example longfellow-libzk-v1). Distinct from
+          System, the client adapter key. Optional; absent means the entry does
+          not declare one.
+        type: string
       published:
         type: boolean
       publishedAt:
@@ -191,6 +202,122 @@ definitions:
       verifierIdentity:
         type: string
     type: object
+  sigalg.Algorithm:
+    properties:
+      cose:
+        type: integer
+      curve:
+        type: string
+      deFactoJose:
+        $ref: '#/definitions/sigalg.DeFactoJOSE'
+      family:
+        type: string
+      hash:
+        type: string
+      id:
+        type: string
+      jose:
+        type: string
+      key:
+        $ref: '#/definitions/sigalg.KeyType'
+      notes:
+        type: string
+      parameterSet:
+        type: string
+      references:
+        items:
+          type: string
+        type: array
+      registry:
+        additionalProperties:
+          type: string
+        type: object
+      status:
+        type: string
+    type: object
+  sigalg.COSEKeyType:
+    properties:
+      crv:
+        type: integer
+      kty:
+        type: integer
+    type: object
+  sigalg.DeFactoJOSE:
+    properties:
+      alg:
+        type: string
+      crv:
+        type: string
+      reference:
+        type: string
+    type: object
+  sigalg.Deprecated:
+    properties:
+      cose:
+        type: integer
+      curves:
+        items:
+          type: string
+        type: array
+      family:
+        type: string
+      hash:
+        type: string
+      jose:
+        type: string
+      name:
+        type: string
+      references:
+        items:
+          type: string
+        type: array
+      status:
+        type: string
+    type: object
+  sigalg.JWKType:
+    properties:
+      crv:
+        type: string
+      kty:
+        type: string
+    type: object
+  sigalg.KeyType:
+    properties:
+      cose:
+        $ref: '#/definitions/sigalg.COSEKeyType'
+      jose:
+        $ref: '#/definitions/sigalg.JWKType'
+      x509:
+        $ref: '#/definitions/sigalg.X509'
+    type: object
+  sigalg.Vocabulary:
+    properties:
+      algorithms:
+        items:
+          $ref: '#/definitions/sigalg.Algorithm'
+        type: array
+      checked:
+        type: string
+      deprecated:
+        items:
+          $ref: '#/definitions/sigalg.Deprecated'
+        type: array
+      description:
+        type: string
+      sources:
+        additionalProperties:
+          type: string
+        type: object
+      version:
+        type: integer
+      vocabulary:
+        type: string
+    type: object
+  sigalg.X509:
+    properties:
+      oid:
+        type: string
+    type: object
 host: localhost:8080
 info:
   contact:
@@ -250,6 +377,20 @@ paths:
       summary: Readiness check
       tags:
       - Health
+  /v1/algorithms.json:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/sigalg.Vocabulary'
+        "304":
+          description: Not Modified
+      summary: Signature algorithm vocabulary for issuerAlg/deviceAlg
+      tags:
+      - Manifest
   /v1/artifacts/{alg}/{hex}:
     get:
       parameters:
@@ -301,6 +442,14 @@ paths:
       - description: exact match on params.num_attributes
         in: query
         name: numAttributes
+        type: string
+      - description: exact match on issuerAlg
+        in: query
+        name: issuerAlg
+        type: string
+      - description: exact match on deviceAlg
+        in: query
+        name: deviceAlg
         type: string
       - description: membership in docTypes
         in: query

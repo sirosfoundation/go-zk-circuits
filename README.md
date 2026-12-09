@@ -21,7 +21,7 @@ API reference: see `docs/swagger/` (generated from code via `make swagger`) or t
 
 | | What | Where |
 |---|---|---|
-| `api.circuits.siros.org` | This service — the actual read API (`/v1/manifest.json`, `/v1/circuits/*`, `/v1/artifacts/*`). | This repo, deployed to Fly.io. |
+| `api.circuits.siros.org` | This service — the actual read API (`/v1/manifest.json`, `/v1/circuits/*`, `/v1/artifacts/*`, `/v1/algorithms.json`). | This repo, deployed to Fly.io. |
 | `circuits.siros.org` | The human-facing website — live circuit list, provenance, docs. | Separate repo, `sirosfoundation/circuits.siros.org`, GitHub Pages. |
 
 The website is just another consumer of this API's public, CORS-enabled `/v1/*` endpoints — no special access, no coupling beyond that.
@@ -66,6 +66,7 @@ go build -o circuitctl ./cmd/circuitctl
 ./circuitctl add <file> \
   --system longfellow \
   --origin <url> \
+  --issuer-alg ESP256 --device-alg ESP256 \
   [--toolchain "<what built these bytes>"] \
   [--license <spdx>] [--open-source] \
   [--unpublished]   # keep it in the repo, hash-verified, but out of the served manifest
@@ -98,6 +99,10 @@ gh pr create --repo sirosfoundation/go-zk-circuits
 
 `main` is protected: your PR must pass CI (build/test, `circuitctl verify`, lint, `govulncheck`, a Docker build) **and** get one approving review from a `CODEOWNERS`-designated reviewer, since any PR touching `artifacts/` or `catalog/` always does (spec §5.4 — the bytes are the trust boundary). Once merged, it ships to the test environment automatically; a maintainer promotes it to production separately.
 
+### Signature algorithms
+
+Every entry names the issuer and device signature algorithms its circuit proves, as fully-specified identifiers (RFC 9864) such as `ESP256`: `--issuer-alg` and `--device-alg` on `add`. The vocabulary, the rules for consumers, and how a wire-level COSE `-7` maps to `ESP256` are in [docs/algorithms.md](docs/algorithms.md).
+
 ### Declaring capabilities
 
 An entry can declare what its circuit proves (function ids, params, credential format and type) as machine-readable metadata. Pass `--capabilities <file.json>` to `add`, or edit an existing entry with `circuitctl set-capabilities <id> --capabilities <file.json>` (or `--clear`). The schema and its validation rules are in [docs/capabilities.md](docs/capabilities.md).
@@ -120,7 +125,8 @@ cmd/circuitctl/   the publish CLI
 pkg/catalog/      wire schema, validation, deterministic manifest generation
 pkg/api/          HTTP handlers (gin)
 pkg/publish/      circuitctl's logic, shared with the service
-docs/             capabilities schema (capabilities.md); swagger/ is generated
+pkg/sigalg/       signature algorithm vocabulary (algorithms.json is the data)
+docs/             capabilities.md, algorithms.md; swagger/ is generated
 catalog/circuits/ per-entry source-of-truth JSON files
 catalog/manifest.json   GENERATED — never hand-edit
 artifacts/sha256/ the actual circuit blobs, content-addressed

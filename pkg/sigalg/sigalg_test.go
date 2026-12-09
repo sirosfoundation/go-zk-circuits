@@ -238,6 +238,9 @@ func TestResolveJOSE(t *testing.T) {
 		{"EdDSA", "P-256", ErrKeyMismatch},
 		{"EdDSA", "X25519", ErrKeyMismatch},
 		{"ES256", "P-384", ErrKeyMismatch},
+		{"", "", ErrUnknown},       // a missing alg never matches an entry without a JOSE name (ESB*)
+		{"", "BP-256", ErrUnknown}, // nor with a curve
+		{"", "P-256", ErrUnknown},  // nor with a registered curve
 		{"ESP256", "", ErrUnknown}, // ESP256 is a COSE name; JOSE keeps ES256
 		{"ESB256", "", ErrUnknown}, // no JOSE registration
 		{"HS256", "", ErrUnknown},
@@ -248,6 +251,8 @@ func TestResolveJOSE(t *testing.T) {
 	}
 	_, err := v.ByJOSE("EdDSA")
 	require.ErrorIs(t, err, ErrDeprecated)
+	_, err = v.ByJOSE("")
+	require.ErrorIs(t, err, ErrUnknown)
 }
 
 // rfcExamples is testdata/rfc-examples.json: headers and keys copied

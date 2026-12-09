@@ -155,82 +155,105 @@ func Parse(data []byte) (*Vocabulary, error) {
 	return &v, nil
 }
 
+// registeredNames tracks the JOSE names and COSE values already claimed
+// while checking a vocabulary, so no identifier names two entries.
+type registeredNames struct {
+	ids  map[string]bool
+	jose map[string]string
+	cose map[int64]string
+}
+
+func (n *registeredNames) claim(owner, jose string, cose *int64) error {
+	if jose == "" && cose == nil {
+		return fmt.Errorf("%q has neither a JOSE name nor a COSE value", owner)
+	}
+	if jose != "" {
+		if prev, dup := n.jose[jose]; dup {
+			return fmt.Errorf("JOSE name %q is used by %q and %q", jose, prev, owner)
+		}
+		n.jose[jose] = owner
+	}
+	if cose != nil {
+		if prev, dup := n.cose[*cose]; dup {
+			return fmt.Errorf("COSE value %d is used by %q and %q", *cose, prev, owner)
+		}
+		n.cose[*cose] = owner
+	}
+	return nil
+}
+
 func (v *Vocabulary) check() error {
 	if v.Version != 1 {
 		return fmt.Errorf("unknown vocabulary version %d", v.Version)
 	}
-	ids := map[string]bool{}
-	joseNames := map[string]string{}
-	coseValues := map[int64]string{}
-	claim := func(owner, jose string, cose *int64) error {
-		if jose != "" {
-			if prev, dup := joseNames[jose]; dup {
-				return fmt.Errorf("JOSE name %q is used by %q and %q", jose, prev, owner)
-			}
-			joseNames[jose] = owner
-		}
-		if cose != nil {
-			if prev, dup := coseValues[*cose]; dup {
-				return fmt.Errorf("COSE value %d is used by %q and %q", *cose, prev, owner)
-			}
-			coseValues[*cose] = owner
-		}
-		if jose == "" && cose == nil {
-			return fmt.Errorf("%q has neither a JOSE name nor a COSE value", owner)
-		}
-		return nil
-	}
+	names := &registeredNames{ids: map[string]bool{}, jose: map[string]string{}, cose: map[int64]string{}}
 	for i := range v.Algorithms {
-		a := &v.Algorithms[i]
-		if a.ID == "" || ids[a.ID] {
-			return fmt.Errorf("algorithm id %q is empty or duplicated", a.ID)
-		}
-		ids[a.ID] = true
-		if a.Status != StatusFullySpecified {
-			return fmt.Errorf("algorithm %q: status %q, want %q", a.ID, a.Status, StatusFullySpecified)
-		}
-		if a.Family == "" || len(a.References) == 0 {
-			return fmt.Errorf("algorithm %q: family and references are required", a.ID)
-		}
-		if a.Key.JOSE == nil && a.Key.COSE == nil {
-			return fmt.Errorf("algorithm %q: no key type", a.ID)
-		}
-		if err := claim(a.ID, a.JOSE, a.COSE); err != nil {
+		if err := checkAlgorithm(&v.Algorithms[i], names); err != nil {
 			return err
 		}
 	}
 	// De-facto JOSE names must not shadow a registered name or each other.
 	for i := range v.Algorithms {
-		a := &v.Algorithms[i]
-		if a.DeFactoJOSE == nil {
-			continue
-		}
-		if a.JOSE != "" || a.DeFactoJOSE.Alg == "" || a.DeFactoJOSE.Crv == "" || a.DeFactoJOSE.Reference == "" {
-			return fmt.Errorf("algorithm %q: deFactoJose needs alg, crv and reference, and only where no JOSE name is registered", a.ID)
-		}
-		if prev, dup := joseNames[a.DeFactoJOSE.Alg]; dup {
-			return fmt.Errorf("de-facto JOSE name %q of %q is also used by %q", a.DeFactoJOSE.Alg, a.ID, prev)
-		}
-		joseNames[a.DeFactoJOSE.Alg] = a.ID
-	}
-	for i := range v.Deprecated {
-		d := &v.Deprecated[i]
-		if d.Name == "" || ids[d.Name] {
-			return fmt.Errorf("deprecated name %q is empty or is also a fully-specified id", d.Name)
-		}
-		if d.Status != StatusDeprecatedPolymorphic {
-			return fmt.Errorf("deprecated %q: status %q, want %q", d.Name, d.Status, StatusDeprecatedPolymorphic)
-		}
-		if err := claim(d.Name, d.JOSE, d.COSE); err != nil {
+		if err := checkDeFactoJOSE(&v.Algorithms[i], names); err != nil {
 			return err
 		}
-		if len(d.Curves) == 0 {
-			return fmt.Errorf("deprecated %q: no curves", d.Name)
+	}
+	for i := range v.Deprecated {
+		if err := v.checkDeprecated(&v.Deprecated[i], names); err != nil {
+			return err
 		}
-		for _, crv := range d.Curves {
-			if _, err := v.resolveDeprecated(d, crv); err != nil {
-				return fmt.Errorf("deprecated %q: %w", d.Name, err)
-			}
+	}
+	return nil
+}
+
+func checkAlgorithm(a *Algorithm, names *registeredNames) error {
+	if a.ID == "" || names.ids[a.ID] {
+		return fmt.Errorf("algorithm id %q is empty or duplicated", a.ID)
+	}
+	names.ids[a.ID] = true
+	if a.Status != StatusFullySpecified {
+		return fmt.Errorf("algorithm %q: status %q, want %q", a.ID, a.Status, StatusFullySpecified)
+	}
+	if a.Family == "" || len(a.References) == 0 {
+		return fmt.Errorf("algorithm %q: family and references are required", a.ID)
+	}
+	if a.Key.JOSE == nil && a.Key.COSE == nil {
+		return fmt.Errorf("algorithm %q: no key type", a.ID)
+	}
+	return names.claim(a.ID, a.JOSE, a.COSE)
+}
+
+func checkDeFactoJOSE(a *Algorithm, names *registeredNames) error {
+	d := a.DeFactoJOSE
+	if d == nil {
+		return nil
+	}
+	if a.JOSE != "" || d.Alg == "" || d.Crv == "" || d.Reference == "" {
+		return fmt.Errorf("algorithm %q: deFactoJose needs alg, crv and reference, and only where no JOSE name is registered", a.ID)
+	}
+	if prev, dup := names.jose[d.Alg]; dup {
+		return fmt.Errorf("de-facto JOSE name %q of %q is also used by %q", d.Alg, a.ID, prev)
+	}
+	names.jose[d.Alg] = a.ID
+	return nil
+}
+
+func (v *Vocabulary) checkDeprecated(d *Deprecated, names *registeredNames) error {
+	if d.Name == "" || names.ids[d.Name] {
+		return fmt.Errorf("deprecated name %q is empty or is also a fully-specified id", d.Name)
+	}
+	if d.Status != StatusDeprecatedPolymorphic {
+		return fmt.Errorf("deprecated %q: status %q, want %q", d.Name, d.Status, StatusDeprecatedPolymorphic)
+	}
+	if err := names.claim(d.Name, d.JOSE, d.COSE); err != nil {
+		return err
+	}
+	if len(d.Curves) == 0 {
+		return fmt.Errorf("deprecated %q: no curves", d.Name)
+	}
+	for _, crv := range d.Curves {
+		if _, err := v.resolveDeprecated(d, crv); err != nil {
+			return fmt.Errorf("deprecated %q: %w", d.Name, err)
 		}
 	}
 	return nil
@@ -268,9 +291,12 @@ func (v *Vocabulary) ByJOSE(name string) (*Algorithm, error) {
 // when given it must match the algorithm's curve. A deprecated polymorphic
 // alg (EdDSA) resolves only with a curve its vocabulary entry lists.
 func (v *Vocabulary) ResolveJOSE(alg, jwkCrv string) (*Algorithm, error) {
+	if alg == "" {
+		return nil, fmt.Errorf("%w: empty JOSE alg", ErrUnknown)
+	}
 	for i := range v.Algorithms {
 		a := &v.Algorithms[i]
-		if a.JOSE != alg {
+		if a.JOSE == "" || a.JOSE != alg {
 			continue
 		}
 		if jwkCrv != "" && (a.Key.JOSE == nil || a.Key.JOSE.Crv != jwkCrv) {
@@ -315,7 +341,7 @@ func (v *Vocabulary) ResolveCOSE(alg int64, crv *int64) (*Algorithm, error) {
 		if a.COSE == nil || *a.COSE != alg {
 			continue
 		}
-		if crv != nil && (a.Key.COSE == nil || a.Key.COSE.Crv == nil || *a.Key.COSE.Crv != *crv) {
+		if crv != nil && !a.hasCOSECurve(*crv) {
 			return nil, fmt.Errorf("%w: COSE %d with crv %d", ErrKeyMismatch, alg, *crv)
 		}
 		return a, nil
@@ -335,6 +361,11 @@ func (v *Vocabulary) ResolveCOSE(alg int64, crv *int64) (*Algorithm, error) {
 		return v.resolveDeprecated(d, curve)
 	}
 	return nil, fmt.Errorf("%w: COSE %d", ErrUnknown, alg)
+}
+
+// hasCOSECurve reports whether a's COSE key type names the curve crv.
+func (a *Algorithm) hasCOSECurve(crv int64) bool {
+	return a.Key.COSE != nil && a.Key.COSE.Crv != nil && *a.Key.COSE.Crv == crv
 }
 
 // resolveDeprecated returns the single fully-specified algorithm with d's

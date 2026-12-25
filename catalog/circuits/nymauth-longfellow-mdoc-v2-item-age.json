@@ -1,0 +1,65 @@
+{
+  "id": "nymauth-longfellow-mdoc-v2-item-age",
+  "aliases": [
+    "urn:circuits:sha256:17e4c05a89aa516a6979fc51ed55763499dce8ad35b99cb5083d201ca642e570"
+  ],
+  "system": "longfellow-nymauth",
+  "proofSystem": "longfellow-libzk-v2-experimental",
+  "systemVersion": "v2-nym-auth-0.7-experimental",
+  "docTypes": [
+    "eu.europa.ec.eudi.nym_auth.1",
+    "eu.europa.ec.eudi.pid.1"
+  ],
+  "issuerAlg": "ESP256",
+  "deviceAlg": "ESP256",
+  "published": true,
+  "status": "active",
+  "params": {
+    "format": "mdoc",
+    "layout": "item"
+  },
+  "capabilities": {
+    "schema": 1,
+    "presentation": "zkp_req",
+    "credential": {
+      "format": "mso_mdoc",
+      "type": "eu.europa.ec.eudi.nym_auth.1",
+      "issuance_profile": "nym_auth-0.7-item"
+    },
+    "functions": [
+      {
+        "id": "age_check",
+        "max": 1,
+        "always": true,
+        "params": {
+          "ge": {
+            "type": "full-date"
+          },
+          "le": {
+            "type": "full-date"
+          },
+          "range": {
+            "type": "string"
+          }
+        }
+      }
+    ]
+  },
+  "artifact": {
+    "url": "/v1/artifacts/sha256/17e4c05a89aa516a6979fc51ed55763499dce8ad35b99cb5083d201ca642e570",
+    "hash": "sha256:17e4c05a89aa516a6979fc51ed55763499dce8ad35b99cb5083d201ca642e570",
+    "size": 74861,
+    "compression": "zstd",
+    "mediaType": "application/zstd",
+    "uncompressed": {
+      "hash": "sha256:faddb2446c841787b1fe4ae2d7ca16f8798055be4a9b2a4325a39acd7525cc22",
+      "size": 356322
+    }
+  },
+  "source": {
+    "origin": "https://github.com/sirosfoundation/siros-wallet-core/blob/d94f6f213c8f873679e46b29e08bb46dfab904c9/proving/artifacts/longfellow-v2/nym_auth_mdoc_v2_item_age.lfa2.zst",
+    "openSource": false
+  },
+  "publishedAt": "2026-12-25T17:14:30Z",
+  "notes": "Experimental nym_auth 0.7. IssuerSignedItems under eu.nym_auth.v1. The listed docTypes are tested examples. One age check with no pseudonym. Use range or ge/le for an age check. Requires independent validation before production use."
+}

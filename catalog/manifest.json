@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "generatedAt": "2026-12-09T11:38:00Z",
+  "generatedAt": "2026-12-25T17:14:30Z",
   "catalog": "siros-zk-circuits",
   "circuits": [
     {
@@ -508,6 +508,300 @@
       },
       "publishedAt": "2026-10-13T10:23:10Z",
       "notes": "nym_auth age-range plus pseudonym circuit (configuration known-offender-matching-ssc, DST nym_auth/v1/known-offender-matching-ssc). Proves issuer ES256 signature, type, birth_date in [E,C], validity at T, device-key signature over the verifier challenge, SHA-256(secret_seed)=ssc and pseudonym = SHA-256(DST||secret_seed||0x00*32||SHA-256(client_id)). Credentials must follow the issuance profile in the archive's SPEC.md 2.1 (only birth_date and ssc, 16-byte salts, fixed issuer header and claim order). Revocation is not checked. The type constant is baked into the circuit: changing the nym_auth doctype/vct requires new circuits."
+    },
+    {
+      "id": "nymauth-longfellow-mdoc-v2-compact",
+      "aliases": [
+        "urn:circuits:sha256:b2cf49f1575fdee4abb06eb03434cd88cb8651f6ad867aaa6a1f815e5b0b9189"
+      ],
+      "system": "longfellow-nymauth",
+      "proofSystem": "longfellow-libzk-v2-compact-experimental",
+      "systemVersion": "v2-nym-auth-0.7-experimental",
+      "docTypes": [
+        "eu.europa.ec.eudi.nym_auth.1"
+      ],
+      "issuerAlg": "ESP256",
+      "deviceAlg": "ESP256",
+      "published": true,
+      "status": "active",
+      "params": {
+        "format": "mdoc",
+        "layout": "compact"
+      },
+      "capabilities": {
+        "schema": 1,
+        "presentation": "zkp_req",
+        "credential": {
+          "format": "mso_mdoc",
+          "type": "eu.europa.ec.eudi.nym_auth.1",
+          "issuance_profile": "nym_auth-0.7-compact"
+        },
+        "functions": [
+          {
+            "id": "pseudonym",
+            "max": 1,
+            "always": true,
+            "params": {
+              "config": {
+                "enum": [
+                  "known-offender-matching-ssc"
+                ]
+              },
+              "prf": {
+                "enum": [
+                  "aes-128"
+                ]
+              },
+              "ver": {
+                "type": "integer"
+              }
+            }
+          },
+          {
+            "id": "age_check",
+            "params": {
+              "ge": {
+                "type": "full-date"
+              },
+              "le": {
+                "type": "full-date"
+              },
+              "range": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      },
+      "artifact": {
+        "url": "/v1/artifacts/sha256/b2cf49f1575fdee4abb06eb03434cd88cb8651f6ad867aaa6a1f815e5b0b9189",
+        "hash": "sha256:b2cf49f1575fdee4abb06eb03434cd88cb8651f6ad867aaa6a1f815e5b0b9189",
+        "size": 66796,
+        "compression": "zstd",
+        "mediaType": "application/zstd",
+        "uncompressed": {
+          "hash": "sha256:c1570b831a544d60b90f7154872b16f9a70eaf3d5f7f1a411a56d5d42464cde3",
+          "size": 276536
+        }
+      },
+      "source": {
+        "origin": "https://github.com/sirosfoundation/siros-wallet-core/blob/d94f6f213c8f873679e46b29e08bb46dfab904c9/proving/artifacts/longfellow-v2/nym_auth_mdoc_v2_compact.lfa2.zst",
+        "openSource": false
+      },
+      "publishedAt": "2026-12-25T17:14:30Z",
+      "notes": "Experimental nym_auth 0.7. Fixed commitment layout. SSC pseudonym (ver 1) with optional age constraints. Use range or ge/le for an age check. Requires independent validation before production use."
+    },
+    {
+      "id": "nymauth-longfellow-mdoc-v2-compact-age",
+      "aliases": [
+        "urn:circuits:sha256:ef7ae2c57e7ef77de1ad0d40ce9187ccaf16dc350999bcfc256ed29a3aaf7968"
+      ],
+      "system": "longfellow-nymauth",
+      "proofSystem": "longfellow-libzk-v2-compact-experimental",
+      "systemVersion": "v2-nym-auth-0.7-experimental",
+      "docTypes": [
+        "eu.europa.ec.eudi.nym_auth.1"
+      ],
+      "issuerAlg": "ESP256",
+      "deviceAlg": "ESP256",
+      "published": true,
+      "status": "active",
+      "params": {
+        "format": "mdoc",
+        "layout": "compact"
+      },
+      "capabilities": {
+        "schema": 1,
+        "presentation": "zkp_req",
+        "credential": {
+          "format": "mso_mdoc",
+          "type": "eu.europa.ec.eudi.nym_auth.1",
+          "issuance_profile": "nym_auth-0.7-compact"
+        },
+        "functions": [
+          {
+            "id": "age_check",
+            "max": 1,
+            "always": true,
+            "params": {
+              "ge": {
+                "type": "full-date"
+              },
+              "le": {
+                "type": "full-date"
+              },
+              "range": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      },
+      "artifact": {
+        "url": "/v1/artifacts/sha256/ef7ae2c57e7ef77de1ad0d40ce9187ccaf16dc350999bcfc256ed29a3aaf7968",
+        "hash": "sha256:ef7ae2c57e7ef77de1ad0d40ce9187ccaf16dc350999bcfc256ed29a3aaf7968",
+        "size": 64202,
+        "compression": "zstd",
+        "mediaType": "application/zstd",
+        "uncompressed": {
+          "hash": "sha256:bef480245c7772b2da4f0d2b8724aa49dd88506e8907c93fb0fc99ad65f239ad",
+          "size": 268636
+        }
+      },
+      "source": {
+        "origin": "https://github.com/sirosfoundation/siros-wallet-core/blob/d94f6f213c8f873679e46b29e08bb46dfab904c9/proving/artifacts/longfellow-v2/nym_auth_mdoc_v2_compact_age.lfa2.zst",
+        "openSource": false
+      },
+      "publishedAt": "2026-12-25T17:14:30Z",
+      "notes": "Experimental nym_auth 0.7. Fixed commitment layout. One age check with no pseudonym. Use range or ge/le for an age check. Requires independent validation before production use."
+    },
+    {
+      "id": "nymauth-longfellow-mdoc-v2-item",
+      "aliases": [
+        "urn:circuits:sha256:f6a51c4645deec9a7bb732bd73ea5424557aaf9b6efd34cec5c0f1b61b7801ae"
+      ],
+      "system": "longfellow-nymauth",
+      "proofSystem": "longfellow-libzk-v2-experimental",
+      "systemVersion": "v2-nym-auth-0.7-experimental",
+      "docTypes": [
+        "eu.europa.ec.eudi.nym_auth.1",
+        "eu.europa.ec.eudi.pid.1"
+      ],
+      "issuerAlg": "ESP256",
+      "deviceAlg": "ESP256",
+      "published": true,
+      "status": "active",
+      "params": {
+        "format": "mdoc",
+        "layout": "item"
+      },
+      "capabilities": {
+        "schema": 1,
+        "presentation": "zkp_req",
+        "credential": {
+          "format": "mso_mdoc",
+          "type": "eu.europa.ec.eudi.nym_auth.1",
+          "issuance_profile": "nym_auth-0.7-item"
+        },
+        "functions": [
+          {
+            "id": "pseudonym",
+            "max": 1,
+            "always": true,
+            "params": {
+              "config": {
+                "enum": [
+                  "known-offender-matching-ssc"
+                ]
+              },
+              "prf": {
+                "enum": [
+                  "aes-128"
+                ]
+              },
+              "ver": {
+                "type": "integer"
+              }
+            }
+          },
+          {
+            "id": "age_check",
+            "params": {
+              "ge": {
+                "type": "full-date"
+              },
+              "le": {
+                "type": "full-date"
+              },
+              "range": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      },
+      "artifact": {
+        "url": "/v1/artifacts/sha256/f6a51c4645deec9a7bb732bd73ea5424557aaf9b6efd34cec5c0f1b61b7801ae",
+        "hash": "sha256:f6a51c4645deec9a7bb732bd73ea5424557aaf9b6efd34cec5c0f1b61b7801ae",
+        "size": 79801,
+        "compression": "zstd",
+        "mediaType": "application/zstd",
+        "uncompressed": {
+          "hash": "sha256:bafd1fa5502234f031076668efa84c6d56e25dab6ad6cfa2077eb637fde8dcc3",
+          "size": 376491
+        }
+      },
+      "source": {
+        "origin": "https://github.com/sirosfoundation/siros-wallet-core/blob/d94f6f213c8f873679e46b29e08bb46dfab904c9/proving/artifacts/longfellow-v2/nym_auth_mdoc_v2_item.lfa2.zst",
+        "openSource": false
+      },
+      "publishedAt": "2026-12-25T17:14:30Z",
+      "notes": "Experimental nym_auth 0.7. IssuerSignedItems under eu.nym_auth.v1. The listed docTypes are tested examples. SSC pseudonym (ver 1) with optional age constraints. Use range or ge/le for an age check. Requires independent validation before production use."
+    },
+    {
+      "id": "nymauth-longfellow-mdoc-v2-item-age",
+      "aliases": [
+        "urn:circuits:sha256:17e4c05a89aa516a6979fc51ed55763499dce8ad35b99cb5083d201ca642e570"
+      ],
+      "system": "longfellow-nymauth",
+      "proofSystem": "longfellow-libzk-v2-experimental",
+      "systemVersion": "v2-nym-auth-0.7-experimental",
+      "docTypes": [
+        "eu.europa.ec.eudi.nym_auth.1",
+        "eu.europa.ec.eudi.pid.1"
+      ],
+      "issuerAlg": "ESP256",
+      "deviceAlg": "ESP256",
+      "published": true,
+      "status": "active",
+      "params": {
+        "format": "mdoc",
+        "layout": "item"
+      },
+      "capabilities": {
+        "schema": 1,
+        "presentation": "zkp_req",
+        "credential": {
+          "format": "mso_mdoc",
+          "type": "eu.europa.ec.eudi.nym_auth.1",
+          "issuance_profile": "nym_auth-0.7-item"
+        },
+        "functions": [
+          {
+            "id": "age_check",
+            "max": 1,
+            "always": true,
+            "params": {
+              "ge": {
+                "type": "full-date"
+              },
+              "le": {
+                "type": "full-date"
+              },
+              "range": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      },
+      "artifact": {
+        "url": "/v1/artifacts/sha256/17e4c05a89aa516a6979fc51ed55763499dce8ad35b99cb5083d201ca642e570",
+        "hash": "sha256:17e4c05a89aa516a6979fc51ed55763499dce8ad35b99cb5083d201ca642e570",
+        "size": 74861,
+        "compression": "zstd",
+        "mediaType": "application/zstd",
+        "uncompressed": {
+          "hash": "sha256:faddb2446c841787b1fe4ae2d7ca16f8798055be4a9b2a4325a39acd7525cc22",
+          "size": 356322
+        }
+      },
+      "source": {
+        "origin": "https://github.com/sirosfoundation/siros-wallet-core/blob/d94f6f213c8f873679e46b29e08bb46dfab904c9/proving/artifacts/longfellow-v2/nym_auth_mdoc_v2_item_age.lfa2.zst",
+        "openSource": false
+      },
+      "publishedAt": "2026-12-25T17:14:30Z",
+      "notes": "Experimental nym_auth 0.7. IssuerSignedItems under eu.nym_auth.v1. The listed docTypes are tested examples. One age check with no pseudonym. Use range or ge/le for an age check. Requires independent validation before production use."
     },
     {
       "id": "nymauth-longfellow-sdjwt-v1",
